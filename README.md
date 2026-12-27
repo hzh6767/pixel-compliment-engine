@@ -13,7 +13,7 @@ Open `index.html` directly in a browser. It has no dependencies, network calls, 
 - `KIND ENERGY` — the kind bank, for the party's healer
 - `CHAOTIC GOOD` — the chaos bank, for the delightful wildcard
 
-**Scoring** — every generated compliment is worth a random 50-99 points. The session score adds them up and the bar under it fills toward 1000 points. `COMBO` counts how many compliments you have generated this session.
+**Scoring** — each generated compliment shows its own roll of 50–99 points. The same compliment cannot appear twice in a row. The session score adds them up and the bar under it fills toward 1000 points. `COMBO` counts how many compliments you have generated this session.
 
 **Rarity tiers** — the tier shown next to the compliment comes from that single compliment's points:
 
@@ -24,6 +24,8 @@ Open `index.html` directly in a browser. It has no dependencies, network calls, 
 | 86-99 | ULTRA RARE |
 
 `MAXIMUM NICE ACHIEVED` is the best single compliment rolled this session, so it only moves when you beat your own high roll.
+
+**Reset score** clears the current compliment, score, combo and best roll. Your handle and flavor stay ready for the next session.
 
 ## Manual check
 

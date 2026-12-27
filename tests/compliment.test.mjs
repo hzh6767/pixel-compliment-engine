@@ -43,6 +43,16 @@ test('praise treats $ patterns in the handle literally', () => {
   assert.doesNotMatch(line, /\{name\}/);
 });
 
+test('a previous compliment is excluded without changing the bank', () => {
+  for (const [vibe, lines] of Object.entries(banks)) {
+    for (const line of lines) {
+      const previous = line.replace('{name}', 'ADA');
+      assert.notEqual(praise(vibe, 'ada', previous), previous);
+    }
+    assert.equal(lines.length, 3);
+  }
+});
+
 test('pick always returns a member of the bank', () => {
   for (let i = 0; i < 200; i++) assert.ok(banks.chaos.includes(pick(banks.chaos)));
 });
@@ -68,7 +78,7 @@ test('a delayed clipboard result cannot change the next compliment or its copy f
   function querySelector(selector) {
     if (!elements.has(selector)) {
       elements.set(selector, {
-        value: '', style: {},
+        value: '', style: {}, focus() { this.focused = true; },
         addEventListener(type, listener) { this[type] = listener; }
       });
     }
@@ -94,4 +104,16 @@ test('a delayed clipboard result cannot change the next compliment or its copy f
     await pending;
     assert.equal(copy.textContent, 'COPY');
   }
+  const pending = copy.click();
+  querySelector('#reset').click();
+  finishCopy.resolve();
+  await pending;
+  assert.equal(copy.textContent, 'COPY');
+  assert.equal(copy.disabled, true);
+  assert.equal(querySelector('#handle').focused, true);
+  assert.equal(querySelector('#score').textContent, '000');
+  assert.equal(querySelector('#max').textContent, '000');
+  assert.equal(querySelector('#combo').textContent, 'COMBO x0');
+  assert.equal(querySelector('#gain').textContent, '');
+  assert.equal(querySelector('#score-fill').style.width, '0%');
 });
