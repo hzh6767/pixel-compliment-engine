@@ -6,16 +6,16 @@ Open `index.html` directly in a browser. It has no dependencies, network calls, 
 
 ## Features
 
-**Power-up flavors** — four banks of hand-written templates:
+Choose one of four hand-written **power-up flavors**.
 
 - `CREATIVE CRAFT` — the craft bank, for makers and tinkerers
 - `BOLD MOVES` — the brave bank, for courage under boss music
 - `KIND ENERGY` — the kind bank, for the party's healer
 - `CHAOTIC GOOD` — the chaos bank, for the delightful wildcard
 
-**Scoring** — each generated compliment shows its own roll of 50–99 points. The same compliment cannot appear twice in a row. The session score adds them up and the bar under it fills toward 1000 points. `COMBO` counts how many compliments you have generated this session.
+**Scoring** — each generated compliment shows its own roll of 50–99 points. The same compliment cannot appear twice in a row. The session score adds them up and the bar tracks each 1,000-point goal. An exact hit fills the bar. Extra points roll into the next goal, so a score of 1,042 gives one goal and 42 points toward the next. `COMBO` counts how many compliments you have generated this session.
 
-**Rarity tiers** — the tier shown next to the compliment comes from that single compliment's points:
+The **rarity tier** comes from the points earned by that single compliment.
 
 | Points | Tier |
 | --- | --- |
@@ -25,7 +25,9 @@ Open `index.html` directly in a browser. It has no dependencies, network calls, 
 
 `MAXIMUM NICE ACHIEVED` is the best single compliment rolled this session, so it only moves when you beat your own high roll.
 
-**Reset score** clears the current compliment, score, combo and best roll. Your handle and flavor stay ready for the next session.
+**SHOW BEST** recalls the highest-scoring compliment when it differs from the latest roll. Ties keep the first record. Press **SHOW LATEST** to return. You can copy either one. Viewing a previous compliment does not change your score, combo, handle or flavor.
+
+**Reset score** clears both compliments, score, combo, goals and best roll. Your handle and flavor stay ready for the next session.
 
 ## Manual check
 
@@ -35,7 +37,7 @@ Open `index.html` directly in a browser. It has no dependencies, network calls, 
 
 ## Tests
 
-The pure logic (banks, template fill, rarity thresholds) lives in `app.js` and is exercised in Node:
+Run the Node suite for the templates, rarity thresholds and progress from 0 through 20,000 points. Linux GitHub Actions also runs the real page in Chrome. Set `CHROME_BIN` to a Chrome or Chromium executable to include those tests locally.
 
 ```
 npm test

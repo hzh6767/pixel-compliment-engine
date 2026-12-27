@@ -5,6 +5,7 @@
   "description": "Offline pixel-styled compliment machine. No dependencies, no build step.",
   "license": "MIT",
   "scripts": {
-    "test": "node --test tests/compliment.test.mjs"
+    "check": "node --check app.js && node --check tests/browser.cjs",
+    "test": "node --test tests/compliment.test.mjs && node tests/browser.cjs"
   }
 }

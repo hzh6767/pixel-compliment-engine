@@ -26,8 +26,16 @@ const rate = points => points > 85 ? 'ULTRA RARE' : points > 65 ? 'RARE' : 'NICE
 
 function praise(vibe, name, previous = '') {
   const lines = banks[vibe].map(line => line.replace('{name}', () => name.toUpperCase()));
-  const choices = lines.filter(line => line !== previous);
+  const recent = new Set(Array.isArray(previous) ? previous : [previous]);
+  const choices = lines.filter(line => !recent.has(line));
   return pick(choices.length ? choices : lines);
+}
+
+function progress(total) {
+  const completed = Math.floor(total / 1000);
+  const remainder = total % 1000;
+  // Show a full bar when a roll lands exactly on a milestone.
+  return { completed, fill: total && !remainder ? 100 : remainder / 10, next: (completed + 1) * 1000 };
 }
 
 if (typeof document !== 'undefined') {
@@ -44,28 +52,46 @@ if (typeof document !== 'undefined') {
   const reset = document.querySelector('#reset');
   const gain = document.querySelector('#gain');
   const initialOutput = output.textContent;
+  const recall = document.querySelector('#recall');
+  const kind = document.querySelector('#kind');
+  const target = document.querySelector('#target');
+  let latest = null, best = null, displayed = null;
   let current = '', score = 0, combo = 0, max = 0;
   let copyRequest = 0;
   let copyLabelTimer;
 
-  function showScore(points) {
+  function render(item) {
+    displayed = item;
+    current = item?.text || '';
+    const points = item?.points || 0;
+    const viewingBest = item && item === best && best !== latest;
+    output.textContent = current || initialOutput;
     scoreEl.textContent = String(score).padStart(3, '0');
     maxEl.textContent = String(max).padStart(3, '0');
     comboEl.textContent = `COMBO x${combo}`;
-    fill.style.width = `${Math.min(100, score / 10)}%`;
-    gain.textContent = points ? `+${points} PTS` : '';
+    const step = progress(score);
+    fill.style.width = `${step.fill}%`;
+    target.textContent = `GOALS ${step.completed} · NEXT ${step.next} PTS`;
+    kind.textContent = !item ? 'READY TO PLAY' : viewingBest ? 'BEST ROLL' :
+      item === best ? 'NEW BEST' : 'LATEST ROLL';
+    gain.textContent = points ? `${viewingBest ? '' : '+'}${points} PTS` : '';
     rarity.textContent = points ? `RARITY: ${rate(points)}` : 'RARITY: ???';
+    recall.disabled = latest === best;
+    recall.textContent = viewingBest ? 'SHOW LATEST' : 'SHOW BEST';
     copyRequest++;
     clearTimeout(copyLabelTimer);
     copy.textContent = 'COPY';
     copy.disabled = reset.disabled = combo === 0;
   }
 
+  recall.addEventListener('click', () => {
+    if (latest !== best) render(displayed === best ? latest : best);
+  });
+
   reset.addEventListener('click', () => {
     score = combo = max = 0;
-    current = '';
-    output.textContent = initialOutput;
-    showScore(0);
+    latest = best = null;
+    render(null);
     handleInput.focus();
   });
 
@@ -73,15 +99,19 @@ if (typeof document !== 'undefined') {
     event.preventDefault();
     const name = handleInput.value.trim() || 'PLAYER ONE';
     const points = roll();
-    current = praise(vibeInput.value, name, current);
-    output.textContent = current;
+    if (!Object.hasOwn(banks, vibeInput.value)) return;
+    latest = { text: praise(vibeInput.value, name, [current, latest?.text]), points };
     score += points;
     combo++;
-    max = Math.max(max, points);
-    showScore(points);
+    if (points > max) {
+      best = latest;
+      max = points;
+    }
+    render(latest);
   });
 
   copy.addEventListener('click', async () => {
+    if (!current) return;
     const request = ++copyRequest;
     clearTimeout(copyLabelTimer);
     copy.textContent = 'COPY';
@@ -103,4 +133,4 @@ if (typeof document !== 'undefined') {
     copyLabelTimer = setTimeout(() => { copy.textContent = 'COPY'; }, 1200);
   });
 }
-if (typeof module !== 'undefined') module.exports = { banks, pick, roll, rate, praise };
+if (typeof module !== 'undefined') module.exports = { banks, pick, roll, rate, praise, progress };

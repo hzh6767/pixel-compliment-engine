@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 
 const require = createRequire(import.meta.url);
-const { banks, pick, roll, rate, praise } = require('../app.js');
+const { banks, pick, roll, rate, praise, progress } = require('../app.js');
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 test('app.js loads without a DOM', () => {
@@ -116,4 +116,26 @@ test('a delayed clipboard result cannot change the next compliment or its copy f
   assert.equal(querySelector('#combo').textContent, 'COMBO x0');
   assert.equal(querySelector('#gain').textContent, '');
   assert.equal(querySelector('#score-fill').style.width, '0%');
+});
+
+test('the next roll can exclude both the best on screen and the previous roll', () => {
+  for (const [vibe, lines] of Object.entries(banks)) {
+    const actual = lines.map(line => line.replace('{name}', 'ADA'));
+    for (let i = 0; i < actual.length; i++) {
+      assert.equal(praise(vibe, 'ada', actual.filter((_, j) => i !== j)), actual[i]);
+    }
+  }
+});
+
+test('every point carries over across the next 20 goals', () => {
+  assert.deepEqual(progress(0), { completed: 0, fill: 0, next: 1000 });
+  assert.deepEqual(progress(999), { completed: 0, fill: 99.9, next: 1000 });
+  assert.deepEqual(progress(1000), { completed: 1, fill: 100, next: 2000 });
+  assert.deepEqual(progress(1001), { completed: 1, fill: 0.1, next: 2000 });
+  for (let total = 0; total <= 20000; total++) {
+    const { completed, fill, next } = progress(total);
+    assert.ok(fill >= 0 && fill <= 100);
+    assert.ok(total < next && next - total <= 1000);
+    assert.equal(completed * 1000 + Math.round(fill * 10) % 1000, total);
+  }
 });
